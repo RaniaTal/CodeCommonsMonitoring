@@ -1,0 +1,11 @@
+# Proposes updates for the SHA-pinned actions in .github/workflows/ as pull
+# requests. Review each one (check the release notes); do not auto-merge.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci

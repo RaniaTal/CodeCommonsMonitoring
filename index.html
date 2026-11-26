@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Content Security Policy (GitHub Pages cannot set headers, so a meta tag).
+  Scripts only from this origin and the pinned Plotly bundle; connections only
+  to this origin and raw.githubusercontent.com (where stats.json lives); no
+  plugins, no forms, no <base>. Plotly needs inline styles and data:/blob:
+  images. If you add a resource, extend this policy in the same change.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.plot.ly; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- Filled in by the deploy workflow: the raw.githubusercontent.com URL of stats.json. -->
+<meta name="stats-url" content="__DATA_URL__">
+<title>GitHub ingestion progress</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 1rem; }
+  #source { color: #444; margin-bottom: .25rem; }
+  #source code { background: #eee; padding: .1rem .35rem; border-radius: 3px; }
+  #status { color: #666; font-size: .9rem; margin-bottom: .5rem; }
+  #status.error { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>GitHub ingestion pipeline — progress</h1>
+<div id="source"></div>
+<div id="status">Loading…</div>
+<div id="origins"></div>
+<div id="disk"></div>
+<!--
+  Plotly is pinned to an exact version AND verified with a subresource
+  integrity hash, so a compromised CDN cannot run code on this origin. To
+  update: pick the new version, fetch it from two independent sources
+  (cdn.plot.ly and cdn.jsdelivr.net/npm/plotly.js-dist-min@<version>), check
+  that they are byte-identical, compute `sha384-` + base64(sha384(file)), and
+  re-check both charts. See README.md ("Maintaining the deploy workflow").
+-->
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"
+        integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7"
+        crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>

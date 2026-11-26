@@ -1,0 +1,66 @@
+# Template for the ingestion-progress repo (copy index.html, app.js and
+# .github/ to its root; see README.md in this directory).
+#
+# Deploys the static live-progress page. Triggers ONLY when the page changes
+# (or manually) -- never on pushes to the `data` branch, which carry the
+# live stats.json and happen after every pipeline batch. That separation is
+# what keeps the number of Pages builds low.
+#
+# Hardening (see README.md, "Security"):
+#  - Every action is pinned to a full commit SHA, not a movable tag; the
+#    comment gives the release. Dependabot (.github/dependabot.yml) proposes
+#    updates as pull requests: review them, do not auto-merge.
+#  - The token is read-only except for what Pages deployment needs, the job has
+#    a timeout, checkout does not keep the token, and nothing from the event
+#    (branch names, PR text) is ever interpolated into a shell command.
+#  - No pull_request / pull_request_target triggers: forks cannot run anything.
+#
+# Maintenance: keep the actions on their current releases. Old majors have
+# broken before (deploy-pages@v4: "No artifacts named github-pages were
+# found"). Use upload-pages-artifact, not plain upload-artifact.
+name: Deploy live progress page
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, app.js, .github/workflows/deploy.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assemble the site
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir site
+          cp app.js site/app.js
+          sed "s|__DATA_URL__|https://raw.githubusercontent.com/${REPO}/data/stats.json|" \
+            index.html > site/index.html
+          if grep -q '__DATA_URL__' site/index.html; then
+            echo "data URL placeholder was not substituted" >&2
+            exit 1
+          fi
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
